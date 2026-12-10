@@ -1,0 +1,7 @@
+'use strict';
+const PREFIX='nexus-sales-shell:'+new URL(self.registration.scope).pathname+':';
+const CACHE=PREFIX+'241b-iphone';
+const FILES=['./','./index.html','./mobile.css?v=7f46a2d9','./mobile-platform.js?v=7f46a2d9','./onboard.js?v=7f46a2d9','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./logo-big.webp','./boot-mask.webp'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE).map(k=>caches.delete(k)))),self.clients.claim()])));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!FILES.some(p=>new URL(p,self.registration.scope).href===u.href))return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok){const k=r.clone();caches.open(CACHE).then(c=>c.put(e.request,k));}return r;}).catch(()=>caches.open(CACHE).then(c=>c.match(e.request))));});
